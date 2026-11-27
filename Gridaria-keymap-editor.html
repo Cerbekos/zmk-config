@@ -30,9 +30,9 @@
     }
 
     .app {
-      width: min(1180px, 100%);
+      width: min(1440px, 100%);
       margin: 0 auto;
-      padding: 32px 24px 48px;
+      padding: 20px 20px 32px;
     }
 
     header, .toolbar, .section-heading, .layer-tabs {
@@ -42,7 +42,113 @@
       gap: 16px;
     }
 
-    header { margin-bottom: 24px; }
+    header { margin-bottom: 14px; }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .editor-content {
+      min-width: 0;
+    }
+
+    .editor-content [hidden] {
+      display: none !important;
+    }
+
+    .side-nav {
+      position: sticky;
+      top: 20px;
+      display: grid;
+      gap: 2px;
+      padding: 2px 0 2px 8px;
+    }
+
+    .side-nav-group-label {
+      padding: 6px 8px 4px;
+      color: #8b949e;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+    }
+
+    .side-nav-group-label:first-child {
+      padding-top: 2px;
+    }
+
+    .side-nav-divider {
+      height: 1px;
+      margin: 8px 0;
+      background: #2a313d;
+    }
+
+    .side-nav-item {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-height: 32px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #c9d1d9;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 20px;
+      text-align: left;
+      transition: background .1s ease, color .1s ease;
+    }
+
+    .side-nav-item:hover {
+      background: rgb(177 186 196 / 10%);
+      color: #f0f6fc;
+    }
+
+    .side-nav-item:focus-visible {
+      outline: 2px solid #2f81f7;
+      outline-offset: -2px;
+    }
+
+    .side-nav-item[aria-selected="true"] {
+      background: rgb(177 186 196 / 14%);
+      color: #f0f6fc;
+      font-weight: 600;
+    }
+
+    .side-nav-item[aria-selected="true"]::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -8px;
+      width: 4px;
+      height: 24px;
+      border-radius: 6px;
+      background: #2f81f7;
+      transform: translateY(-50%);
+    }
+
+    .side-nav-icon {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      color: #8b949e;
+    }
+
+    .side-nav-item:hover .side-nav-icon,
+    .side-nav-item[aria-selected="true"] .side-nav-icon {
+      color: #c9d1d9;
+    }
+
+    .side-nav-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     h1, h2, p { margin: 0; }
     h1 { font-size: clamp(16px, 2vw, 22px); letter-spacing: .01em; white-space: nowrap; }
     h2 { font-size: 16px; }
@@ -104,8 +210,8 @@
     }
 
     .info strong { color: #f0f3fa; }
-    .panel { padding: 20px; margin-bottom: 18px; }
-    .section-heading { margin-bottom: 16px; }
+    .panel { min-width: 0; padding: 16px 20px; margin-bottom: 16px; }
+    .section-heading { margin-bottom: 12px; }
     .section-heading .hint { font-size: 12px; text-align: right; }
     .status { margin: 0 0 14px; font-size: 13px; }
     .status.error { color: #ff9b9b; }
@@ -114,7 +220,7 @@
     .layer-tabs {
       justify-content: flex-start;
       flex-wrap: wrap;
-      margin: 0 0 20px;
+      margin: 0 0 12px;
     }
 
     .layer-tab {
@@ -279,11 +385,12 @@
     }
 
     .keyboard-fader-point:hover:not(:disabled),
-    .keyboard-fader-point:focus-visible { border-color: #c2caff; background: #46515f; }
+    .keyboard-fader-point:focus-visible,
+    .keyboard-fader-point.is-highlighted:not(:disabled) { border-color: #c2caff; background: #46515f; }
     .keyboard-fader-point:disabled { cursor: not-allowed; opacity: .5; }
     .keyboard-fader-point:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .palette-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .palette-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
     .binding-builder {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -310,24 +417,27 @@
     }
 
     input:focus { border-color: var(--accent); }
-    #search { width: min(360px, 100%); }
-    #category-filter { min-width: 190px; }
+    #search { flex: 1 1 260px; max-width: 460px; }
+    #category-filter { flex: 0 1 220px; min-width: 180px; }
 
     .palette {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
       gap: 8px;
-      max-height: 290px;
+      max-height: clamp(380px, 52vh, 580px);
+      overflow-x: hidden;
       overflow-y: auto;
-      padding: 2px 4px 5px 2px;
+      padding: 2px 6px 5px 2px;
     }
 
     .candidate {
+      min-width: 0;
       min-height: 49px;
       padding: 7px 8px;
       border: 1px solid #373f4c;
       border-radius: 8px;
       background: #252a35;
+      overflow-wrap: anywhere;
       text-align: left;
     }
 
@@ -360,8 +470,191 @@
     .empty { grid-column: 1 / -1; padding: 14px; color: var(--muted); font-size: 13px; }
     .footer-note { margin-top: 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
+    .settings-group {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #171c25;
+    }
+
+    .settings-group h3 { margin: 0; color: #e8ecf5; font-size: 14px; }
+
+    .settings-group-copy {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .settings-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .fader-panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .fader-position-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .fader-position-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 215px) minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #303846;
+      border-radius: 9px;
+      background: #1d232e;
+      transition: border-color .12s, background .12s;
+    }
+
+    .fader-position-row:hover,
+    .fader-position-row.is-highlighted {
+      border-color: #62708f;
+      background: #232a38;
+    }
+
+    .fader-position-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .fader-position-led {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 12px;
+      border: 1px solid color-mix(in srgb, var(--led-color), white 38%);
+      border-radius: 50%;
+      background: var(--led-color);
+      box-shadow: 0 0 5px color-mix(in srgb, var(--led-color), transparent 25%),
+        0 0 10px color-mix(in srgb, var(--led-color), transparent 45%),
+        inset 0 1px 2px rgb(255 255 255 / 75%);
+    }
+
+    .fader-position-info {
+      min-width: 0;
+    }
+
+    .fader-position-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #eef1f7;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .fader-position-badge {
+      padding: 1px 6px;
+      border: 1px solid #445066;
+      border-radius: 999px;
+      background: #262e3d;
+      color: #c4cee0;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .fader-position-current {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .fader-layer-options {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .fader-layer-option {
+      min-width: 0;
+      min-height: 34px;
+      padding: 6px 4px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #282e38;
+      color: #d5dce8;
+      font-size: 12px;
+      font-weight: 650;
+      text-align: center;
+      transition: border-color .12s, background .12s, color .12s;
+    }
+
+    .fader-layer-option:hover:not(:disabled) {
+      border-color: #6e7b96;
+      background: #343b48;
+      color: #fff;
+    }
+
+    .fader-layer-option[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: #394154;
+      color: #fff;
+      font-weight: 750;
+    }
+
+    .fader-layer-option:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .fader-layer-option:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    @media (max-width: 960px) {
+      .editor-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      .side-nav {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 0 0 8px;
+        border-bottom: 1px solid #2a313d;
+      }
+      .side-nav-group-label,
+      .side-nav-divider {
+        display: none;
+      }
+      .side-nav-item {
+        width: auto;
+        padding: 6px 10px;
+      }
+      .side-nav-item[aria-selected="true"]::before {
+        top: auto;
+        right: 6px;
+        bottom: -9px;
+        left: 6px;
+        width: auto;
+        height: 2px;
+        transform: none;
+      }
+    }
+
     @media (max-width: 650px) {
-      .app { padding: 22px 14px 36px; }
+      .app { padding: 18px 14px 32px; }
       header { align-items: flex-start; flex-direction: column; gap: 10px; }
       .toolbar { width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; }
       .panel { padding: 15px; }
@@ -370,6 +663,10 @@
       .binding-builder { grid-template-columns: 1fr 1fr; }
       .keyboard-fader { padding-right: 6px; padding-left: 6px; }
       .keyboard-fader-point { min-width: 34px; font-size: 10px; }
+      .fader-panel-header { align-items: flex-start; flex-direction: column; }
+      .fader-position-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .fader-layer-options { gap: 4px; }
+      .fader-layer-option { padding: 6px 2px; font-size: 11px; }
     }
   </style>
 </head>
@@ -392,66 +689,112 @@
 
     <p class="status" id="status" role="status" aria-live="polite">USBキーボードに接続するか、JSONバックアップをインポートしてください。</p>
 
-    <section class="panel" aria-labelledby="keyboard-heading">
-      <div class="section-heading">
-        <h2 id="keyboard-heading">キーボード</h2>
-        <span class="hint" id="key-count">Gridaria · 38キー</span>
-      </div>
-      <nav class="layer-tabs" id="layer-tabs" aria-label="レイヤー"></nav>
-      <div class="keyboard-scroll">
-        <div class="keyboard" id="keyboard" aria-label="Gridaria キーボード"></div>
-      </div>
-    </section>
+    <div class="editor-layout">
+      <nav class="side-nav" id="editor-nav" role="tablist" aria-label="設定メニュー" aria-orientation="vertical">
+        <button class="side-nav-item" id="tab-keymap" type="button" role="tab" aria-selected="true" aria-controls="panel-keymap" data-tab="keymap">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/>
+            <path d="M4.5 6.5h1M7.5 6.5h1M10.5 6.5h1M4.5 9.5h7"/>
+          </svg>
+          <span class="side-nav-title">キー候補</span>
+        </button>
+        <div class="side-nav-divider" aria-hidden="true"></div>
+        <button class="side-nav-item" id="tab-fader" type="button" role="tab" aria-selected="false" aria-controls="panel-fader" data-tab="fader" tabindex="-1">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2v4M8 10v4"/>
+            <rect x="5" y="6" width="6" height="4" rx="1"/>
+            <path d="M2.5 4h1M2.5 8h1M2.5 12h1"/>
+          </svg>
+          <span class="side-nav-title">フェーダー設定</span>
+        </button>
+      </nav>
 
-    <section class="panel" aria-labelledby="palette-heading">
-      <div class="section-heading">
-        <h2 id="palette-heading">キー候補</h2>
-        <span class="hint" id="selection-hint">候補を選択してキーに割り当てます。ドラッグにも対応しています。</span>
-      </div>
-      <div class="palette-tools">
-        <input id="search" type="search" placeholder="候補を検索…" aria-label="キー候補を検索">
-        <select id="category-filter" aria-label="キー候補の分類">
-          <option value="zmk">ZMKキーコードリスト</option>
-          <option value="gridaria">Gridariaキーコードリスト</option>
-          <option value="custom">独自キーコードリスト</option>
-        </select>
-      </div>
-      <div class="binding-builder" id="binding-builder" aria-label="キー動作を作成" hidden>
-        <label>動作
-          <select id="binding-type">
-            <option value="kp">キー</option>
-            <option value="modified-kp">モッド＋キー</option>
-            <option value="mt">モッドタップ</option>
-            <option value="mo">押している間レイヤー</option>
-            <option value="lt">長押しレイヤー／タップキー</option>
-            <option value="tog">レイヤー切替</option>
-            <option value="to">レイヤー移動</option>
-          </select>
-        </label>
-        <div id="binding-modifier-label" class="modifier-picker">
-          <span>モッド（複数選択可）</span>
-          <div class="modifier-options">
-            <label><input type="checkbox" value="LCTRL" checked>左 Ctrl</label>
-            <label><input type="checkbox" value="LSHFT">左 Shift</label>
-            <label><input type="checkbox" value="LALT">左 Alt</label>
-            <label><input type="checkbox" value="LGUI">左 GUI</label>
-            <label><input type="checkbox" value="RCTRL">右 Ctrl</label>
-            <label><input type="checkbox" value="RSHFT">右 Shift</label>
-            <label><input type="checkbox" value="RALT">右 Alt</label>
-            <label><input type="checkbox" value="RGUI">右 GUI</label>
+      <div class="editor-content">
+        <section class="panel" aria-labelledby="keyboard-heading">
+          <div class="section-heading">
+            <h2 id="keyboard-heading">キーボード</h2>
+            <span class="hint" id="key-count">Gridaria · 38キー</span>
           </div>
+          <nav class="layer-tabs" id="layer-tabs" aria-label="レイヤー"></nav>
+          <div class="keyboard-scroll">
+            <div class="keyboard" id="keyboard" aria-label="Gridaria キーボード"></div>
+          </div>
+        </section>
+
+        <div id="panel-keymap" role="tabpanel" aria-labelledby="tab-keymap" data-tab-panel="keymap">
+          <section class="panel" aria-labelledby="palette-heading">
+            <div class="section-heading">
+              <h2 id="palette-heading">キー候補</h2>
+              <span class="hint" id="selection-hint">候補を選択してキーに割り当てます。ドラッグにも対応しています。</span>
+            </div>
+            <div class="palette-tools">
+              <input id="search" type="search" placeholder="候補を検索…" aria-label="キー候補を検索">
+              <select id="category-filter" aria-label="キー候補の分類">
+                <option value="zmk">ZMKキーコードリスト</option>
+                <option value="gridaria">Gridariaキーコードリスト</option>
+                <option value="custom">独自キーコードリスト</option>
+              </select>
+            </div>
+            <div class="binding-builder" id="binding-builder" aria-label="キー動作を作成" hidden>
+              <label>動作
+                <select id="binding-type">
+                  <option value="kp">キー</option>
+                  <option value="modified-kp">モッド＋キー</option>
+                  <option value="mt">モッドタップ</option>
+                  <option value="mo">押している間レイヤー</option>
+                  <option value="lt">長押しレイヤー／タップキー</option>
+                  <option value="tog">レイヤー切替</option>
+                  <option value="to">レイヤー移動</option>
+                </select>
+              </label>
+              <div id="binding-modifier-label" class="modifier-picker">
+                <span>モッド（複数選択可）</span>
+                <div class="modifier-options">
+                  <label><input type="checkbox" value="LCTRL" checked>左 Ctrl</label>
+                  <label><input type="checkbox" value="LSHFT">左 Shift</label>
+                  <label><input type="checkbox" value="LALT">左 Alt</label>
+                  <label><input type="checkbox" value="LGUI">左 GUI</label>
+                  <label><input type="checkbox" value="RCTRL">右 Ctrl</label>
+                  <label><input type="checkbox" value="RSHFT">右 Shift</label>
+                  <label><input type="checkbox" value="RALT">右 Alt</label>
+                  <label><input type="checkbox" value="RGUI">右 GUI</label>
+                </div>
+              </div>
+              <label id="binding-layer-label">レイヤー
+                <select id="binding-layer"></select>
+              </label>
+              <label id="binding-key-label">タップ／キー
+                <select id="binding-key"></select>
+              </label>
+              <button class="button" id="add-binding-button" type="button">候補を作成</button>
+            </div>
+            <div class="palette" id="palette"></div>
+            <p class="footer-note">ZMKキーコードリストは<a href="https://zmk.dev/docs/keymaps/list-of-keycodes" target="_blank" rel="noopener noreferrer">ZMK公式一覧</a>の項目、Gridariaキーコードリストは標準キーマップの項目です。キーコードは文字そのものではなくキー入力を表すため、CARET・NUBS・PIPE2などの記号はOSやキーボード配列によって入力結果が異なる場合があります。また、OSやファームウェアが対応していないキーコードは、割り当てや入力ができないことがあります。公式一覧で「×」の項目など、利用環境で未対応のキーコードにご注意ください。独自キーコードリストは動作選択から作成できます。USB接続にはWeb Serial対応ブラウザー（Chrome / Edge）とインターネット接続が必要です。キーマップのレイヤー追加・削除はできません。</p>
+          </section>
         </div>
-        <label id="binding-layer-label">レイヤー
-          <select id="binding-layer"></select>
-        </label>
-        <label id="binding-key-label">タップ／キー
-          <select id="binding-key"></select>
-        </label>
-        <button class="button" id="add-binding-button" type="button">候補を作成</button>
+
+        <div id="panel-fader" role="tabpanel" aria-labelledby="tab-fader" data-tab-panel="fader" hidden>
+          <section class="panel" aria-labelledby="fader-settings-heading">
+            <div class="section-heading">
+              <h2 id="fader-settings-heading">フェーダー設定</h2>
+              <span class="hint">上端から下端までの7段階で切り替えるレイヤーを設定します</span>
+            </div>
+            <p class="status" id="fader-settings-status" role="status">フェーダー設定を変更するには、Studio対応キーボードへ接続してください。</p>
+            <section class="settings-group" aria-labelledby="fader-positions-heading">
+              <div class="fader-panel-header">
+                <div>
+                  <h3 id="fader-positions-heading">フェーダー位置とレイヤーの割り当て</h3>
+                  <p class="settings-group-copy">上端（位置7）から下端（位置1）まで、各目盛りに割り当てるレイヤー（L0〜L6）を直接選択できます。</p>
+                </div>
+                <button class="button" id="fader-reset-button" type="button" disabled>標準配置に戻す</button>
+              </div>
+              <div class="fader-position-list" id="fader-position-list"></div>
+            </section>
+            <p class="settings-note">変更は接続中のキーボードにすぐ反映されます。再起動後も保持するには「キーボードに保存」を押してください。上のキーボード中央のフェーダー目盛りをクリックしても切り替えできます。</p>
+          </section>
+        </div>
       </div>
-      <div class="palette" id="palette"></div>
-      <p class="footer-note">ZMKキーコードリストは<a href="https://zmk.dev/docs/keymaps/list-of-keycodes" target="_blank" rel="noopener noreferrer">ZMK公式一覧</a>の項目、Gridariaキーコードリストは標準キーマップの項目です。キーコードは文字そのものではなくキー入力を表すため、CARET・NUBS・PIPE2などの記号はOSやキーボード配列によって入力結果が異なる場合があります。また、OSやファームウェアが対応していないキーコードは、割り当てや入力ができないことがあります。公式一覧で「×」の項目など、利用環境で未対応のキーコードにご注意ください。独自キーコードリストは動作選択から作成できます。USB接続にはWeb Serial対応ブラウザー（Chrome / Edge）とインターネット接続が必要です。キーマップのレイヤー追加・削除はできません。</p>
-    </section>
+    </div>
   </main>
 
   <script>
@@ -460,6 +803,9 @@
 
       const LAYER_COUNT = 8;
       const KEYS_PER_LAYER = 38;
+      const FADER_LAYER_COUNT = 7;
+      const FADER_LED_COLORS = ["#43aaff", "#37d6ff", "#4ae477", "#fff4c5", "#ffdf4d", "#ff9c3d", "#ff5847"];
+      const DEFAULT_FADER_LAYERS = [3, 2, 1, 0, 4, 5, 6];
       const layerNumbers = Array.from({ length: LAYER_COUNT }, (_, index) => index);
       const keycodeDefinitions = [
         ["keyboard", [
@@ -727,7 +1073,12 @@
         bindingLayerLabel: document.getElementById("binding-layer-label"),
         bindingKeyLabel: document.getElementById("binding-key-label"),
         addBindingButton: document.getElementById("add-binding-button"),
-        selectionHint: document.getElementById("selection-hint")
+        selectionHint: document.getElementById("selection-hint"),
+        editorTabs: [...document.querySelectorAll("#editor-nav [data-tab]")],
+        editorTabPanels: [...document.querySelectorAll("[data-tab-panel]")],
+        faderSettingsStatus: document.getElementById("fader-settings-status"),
+        faderPositionList: document.getElementById("fader-position-list"),
+        faderResetButton: document.getElementById("fader-reset-button")
       };
 
       const rpcModulesPromise = Promise.all([
@@ -808,12 +1159,12 @@
       function updateDeviceSaveButton() {
         const device = state.device;
         elements.deviceSaveButton.disabled = !device?.loaded ||
-          !device.dirty || Boolean(device.applying || device.saving || device.restoring);
+          !device.dirty || Boolean(device.applying || device.saving || device.restoring || device.updatingFader);
       }
 
       function updateFileSaveButton() {
         const device = state.device;
-        elements.saveButton.disabled = !device?.loaded || Boolean(device.applying);
+        elements.saveButton.disabled = !device?.loaded || Boolean(device.applying || device.updatingFader);
       }
 
       async function closeSerialTransport(transport, notificationTask) {
@@ -1696,8 +2047,7 @@
         renderKeyboardFader();
       }
 
-      function renderKeyboardFader() {
-        elements.keyboard.querySelector(".keyboard-fader")?.remove();
+      function getFaderSettingsState() {
         const device = state.device;
         const fileFaderSettings = !device ? findFileFaderSettings(state.layers) : null;
         const deviceFaderSettings = device?.loaded && device.faderSettingsLayer
@@ -1705,6 +2055,43 @@
           : null;
         const faderSettings = deviceFaderSettings || fileFaderSettings;
         const supported = Boolean(faderSettings);
+        const busy = Boolean(device?.applying || device?.saving || device?.restoring || device?.updatingFader);
+        const targets = Array.from({ length: FADER_LAYER_COUNT }, (_, position) => {
+          const binding = faderSettings?.layer.bindings[faderSettings.start + position];
+          const value = device?.loaded
+            ? binding?.param1
+            : Number(binding?.value.match(/^&fader_layer\s+([0-6])$/)?.[1]);
+          return Number.isInteger(value) && value >= 0 && value < FADER_LAYER_COUNT ? value : null;
+        });
+        return { faderSettings, supported, busy, targets };
+      }
+
+      function faderPositionBadge(position) {
+        if (position === 6) return "上端";
+        if (position === 3) return "中央";
+        if (position === 0) return "下端";
+        return "";
+      }
+
+      function faderLayerDisplayName(layerNumber) {
+        if (!Number.isInteger(layerNumber)) return "—";
+        const layer = state.device?.keymap?.layers[layerNumber];
+        return layer?.name || `レイヤー ${layerNumber}`;
+      }
+
+      function setHighlightedFaderPosition(position) {
+        const target = position === null ? null : String(position);
+        for (const point of elements.keyboard.querySelectorAll(".keyboard-fader-point")) {
+          point.classList.toggle("is-highlighted", target !== null && point.dataset.faderPosition === target);
+        }
+        for (const row of elements.faderPositionList.querySelectorAll(".fader-position-row")) {
+          row.classList.toggle("is-highlighted", target !== null && row.dataset.faderPosition === target);
+        }
+      }
+
+      function renderKeyboardFader() {
+        elements.keyboard.querySelector(".keyboard-fader")?.remove();
+        const { supported, busy, targets } = getFaderSettingsState();
         const fader = document.createElement("div");
         fader.className = "keyboard-fader";
         fader.setAttribute("role", "group");
@@ -1719,32 +2106,36 @@
         track.setAttribute("aria-hidden", "true");
         fader.append(track);
 
-        const ledColors = ["#43aaff", "#37d6ff", "#4ae477", "#fff4c5", "#ffdf4d", "#ff9c3d", "#ff5847"];
         for (let visualPosition = 6; visualPosition >= 0; visualPosition--) {
           const row = 8 - visualPosition;
           const led = document.createElement("span");
           led.className = "keyboard-fader-led";
-          led.style.setProperty("--led-color", ledColors[6 - visualPosition]);
+          led.style.setProperty("--led-color", FADER_LED_COLORS[6 - visualPosition]);
           led.style.gridRow = String(row);
           led.setAttribute("aria-hidden", "true");
           fader.append(led);
 
-          const binding = faderSettings?.layer.bindings[faderSettings.start + visualPosition];
-          const targetLayer = device?.loaded
-            ? binding?.param1
-            : Number(binding?.value.match(/^&fader_layer\s+([0-6])$/)?.[1]);
+          const targetLayer = targets[visualPosition];
+          const badge = faderPositionBadge(visualPosition);
           const point = document.createElement("button");
           point.type = "button";
           point.className = "keyboard-fader-point";
+          point.dataset.faderPosition = String(visualPosition);
           point.style.gridRow = String(row);
-          point.disabled = !supported || Boolean(device?.saving);
-          point.textContent = Number.isFinite(targetLayer) ? `L${targetLayer}` : "—";
-          point.title = supported
-            ? `フェーダー位置 ${visualPosition + 1}（${visualPosition === 6 ? "上端" : visualPosition === 0 ? "下端" : ""}）: レイヤー ${targetLayer}。クリックで次のレイヤーに変更`
+          point.disabled = !supported || busy;
+          point.textContent = Number.isInteger(targetLayer) ? `L${targetLayer}` : "—";
+          point.title = supported && Number.isInteger(targetLayer)
+            ? `フェーダー位置 ${visualPosition + 1}${badge ? `（${badge}）` : ""}: ${faderLayerDisplayName(targetLayer)}。クリックで次のレイヤーに変更`
             : "このキーマップには編集可能なフェーダー設定がありません";
           point.setAttribute("aria-label", point.title);
+          point.addEventListener("mouseenter", () => setHighlightedFaderPosition(visualPosition));
+          point.addEventListener("mouseleave", () => setHighlightedFaderPosition(null));
+          point.addEventListener("focus", () => setHighlightedFaderPosition(visualPosition));
+          point.addEventListener("blur", () => setHighlightedFaderPosition(null));
           point.addEventListener("click", () => {
-            if (supported) void assignFaderLayer(visualPosition, (targetLayer + 1) % 7);
+            if (supported && Number.isInteger(targetLayer)) {
+              void assignFaderLayer(visualPosition, (targetLayer + 1) % FADER_LAYER_COUNT);
+            }
           });
           fader.append(point);
         }
@@ -1757,6 +2148,101 @@
         fader.append(powerSwitch);
 
         elements.keyboard.append(fader);
+        renderFaderPanel();
+      }
+
+      function renderFaderPanel() {
+        const device = state.device;
+        const { supported, busy, targets } = getFaderSettingsState();
+        elements.faderSettingsStatus.className = "status";
+        if (!device?.loaded && !supported) {
+          elements.faderSettingsStatus.textContent = "フェーダー設定を変更するには、Studio対応キーボードへ接続してください。";
+        } else if (!supported) {
+          elements.faderSettingsStatus.textContent = "編集可能なフェーダー設定が見つかりません。動的検出対応ファームウェアか確認してください。";
+        } else if (device?.applying) {
+          elements.faderSettingsStatus.textContent = "キーマップを適用中です。完了後にフェーダー設定を変更できます。";
+        } else if (device?.saving) {
+          elements.faderSettingsStatus.textContent = "キーボード本体へ保存中です。";
+        } else if (device?.restoring) {
+          elements.faderSettingsStatus.textContent = "初期設定を復元中です。";
+        } else if (device?.updatingFader) {
+          elements.faderSettingsStatus.textContent = "フェーダー設定を更新しています。";
+        } else {
+          elements.faderSettingsStatus.textContent = "各フェーダー位置で切り替えるレイヤー（L0〜L6）をクリックして選択できます。";
+        }
+
+        const alreadyDefault = supported && targets.every((layer, index) => layer === DEFAULT_FADER_LAYERS[index]);
+        elements.faderResetButton.disabled = !supported || busy || alreadyDefault;
+
+        elements.faderPositionList.replaceChildren();
+        for (let visualPosition = 6; visualPosition >= 0; visualPosition--) {
+          const targetLayer = targets[visualPosition];
+          const badge = faderPositionBadge(visualPosition);
+          const row = document.createElement("div");
+          row.className = "fader-position-row";
+          row.dataset.faderPosition = String(visualPosition);
+          row.addEventListener("mouseenter", () => setHighlightedFaderPosition(visualPosition));
+          row.addEventListener("mouseleave", () => setHighlightedFaderPosition(null));
+
+          const meta = document.createElement("div");
+          meta.className = "fader-position-meta";
+
+          const led = document.createElement("span");
+          led.className = "fader-position-led";
+          led.style.setProperty("--led-color", FADER_LED_COLORS[6 - visualPosition]);
+          led.setAttribute("aria-hidden", "true");
+
+          const info = document.createElement("div");
+          info.className = "fader-position-info";
+
+          const title = document.createElement("div");
+          title.className = "fader-position-title";
+          const titleText = document.createElement("span");
+          titleText.textContent = `位置 ${visualPosition + 1}`;
+          title.append(titleText);
+          if (badge) {
+            const badgeEl = document.createElement("span");
+            badgeEl.className = "fader-position-badge";
+            badgeEl.textContent = badge;
+            title.append(badgeEl);
+          }
+
+          const current = document.createElement("div");
+          current.className = "fader-position-current";
+          current.textContent = supported && Number.isInteger(targetLayer)
+            ? `現在: ${faderLayerDisplayName(targetLayer)}`
+            : "未接続";
+
+          info.append(title, current);
+          meta.append(led, info);
+
+          const options = document.createElement("div");
+          options.className = "fader-layer-options";
+          options.setAttribute("role", "group");
+          options.setAttribute("aria-label", `フェーダー位置 ${visualPosition + 1}${badge ? `（${badge}）` : ""}の割り当てレイヤー`);
+
+          for (let layerNumber = 0; layerNumber < FADER_LAYER_COUNT; layerNumber++) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "fader-layer-option";
+            const selected = supported && targetLayer === layerNumber;
+            button.setAttribute("aria-pressed", String(selected));
+            button.disabled = !supported || busy;
+            button.textContent = `L${layerNumber}`;
+            const layerLabel = faderLayerDisplayName(layerNumber);
+            button.title = `位置 ${visualPosition + 1}${badge ? `（${badge}）` : ""}に ${layerLabel} を割り当て`;
+            button.setAttribute("aria-label", button.title);
+            button.addEventListener("focus", () => setHighlightedFaderPosition(visualPosition));
+            button.addEventListener("blur", () => setHighlightedFaderPosition(null));
+            button.addEventListener("click", () => {
+              void assignFaderLayer(visualPosition, layerNumber);
+            });
+            options.append(button);
+          }
+
+          row.append(meta, options);
+          elements.faderPositionList.append(row);
+        }
       }
 
       function renderPalette() {
@@ -1931,14 +2417,33 @@
       }
 
       async function assignFaderLayer(position, targetLayer) {
+        if (!Number.isInteger(position) || position < 0 || position >= FADER_LAYER_COUNT ||
+            !Number.isInteger(targetLayer) || targetLayer < 0 || targetLayer >= FADER_LAYER_COUNT) {
+          return;
+        }
         const device = state.device;
-        if (device?.loaded && device.faderSettingsLayer && device.faderBehaviorId) {
+        const { supported, busy, targets } = getFaderSettingsState();
+        if (!supported || busy || targets[position] === targetLayer) return;
+
+        if (device?.loaded && device.faderSettingsLayer && Number.isInteger(device.faderBehaviorId)) {
           const binding = {
             behaviorId: device.faderBehaviorId,
             param1: targetLayer,
             param2: 0
           };
-          await setDeviceLayerBinding(device.faderSettingsLayer, device.faderSettingsStart + position, binding);
+          const ok = await setDeviceLayerBinding(
+            device.faderSettingsLayer,
+            device.faderSettingsStart + position,
+            binding,
+            {
+              selectKey: false,
+              successMessage: `フェーダー位置 ${position + 1} を ${faderLayerDisplayName(targetLayer)} に変更しました。電源を切る前に「キーボードに保存」を押してください。`
+            }
+          );
+          if (ok) {
+            elements.faderSettingsStatus.textContent = `フェーダー位置 ${position + 1} を ${faderLayerDisplayName(targetLayer)} に変更しました。`;
+            elements.faderSettingsStatus.className = "status success";
+          }
           return;
         }
 
@@ -1957,20 +2462,90 @@
         updateFileSaveButton();
         setStatus(`フェーダー位置 ${position + 1} をレイヤー ${targetLayer} に変更しました。保存してファイルをダウンロードしてください。`, "success");
         renderKeyboardFader();
+        elements.faderSettingsStatus.textContent = `フェーダー位置 ${position + 1} をレイヤー ${targetLayer} に変更しました。`;
+        elements.faderSettingsStatus.className = "status success";
       }
 
-      async function setDeviceLayerBinding(layer, index, binding) {
+      async function resetFaderLayers() {
         const device = state.device;
-        if (!device || device.applying) return;
+        const { supported, busy, targets } = getFaderSettingsState();
+        if (!supported || busy) return;
+        const changes = DEFAULT_FADER_LAYERS
+          .map((targetLayer, position) => ({ position, targetLayer }))
+          .filter(({ position, targetLayer }) => targets[position] !== targetLayer);
+        if (!changes.length) return;
+
+        if (device?.loaded && device.faderSettingsLayer && Number.isInteger(device.faderBehaviorId)) {
+          device.updatingFader = true;
+          updateDeviceSaveButton();
+          updateFileSaveButton();
+          renderKeyboardFader();
+          try {
+            for (const { position, targetLayer } of changes) {
+              const binding = {
+                behaviorId: device.faderBehaviorId,
+                param1: targetLayer,
+                param2: 0
+              };
+              await writeDeviceLayerBinding(device.faderSettingsLayer, device.faderSettingsStart + position, binding);
+              updateImportedSourceBinding(device.faderSettingsLayer, device.faderSettingsStart + position, binding);
+            }
+            device.updatingFader = false;
+            updateDeviceSaveButton();
+            updateFileSaveButton();
+            refreshCandidates();
+            renderKeyboard();
+            const message = "フェーダー設定を標準配置（上端 L6 → 中央 L0 → 下端 L3）に戻しました。電源を切る前に「キーボードに保存」を押してください。";
+            setStatus(message, "success");
+            elements.faderSettingsStatus.textContent = "フェーダー設定を標準配置に戻しました。";
+            elements.faderSettingsStatus.className = "status success";
+          } catch (error) {
+            device.updatingFader = false;
+            updateDeviceSaveButton();
+            updateFileSaveButton();
+            renderKeyboard();
+            const message = `フェーダー設定の標準配置への復元が途中で失敗しました: ${error.message}`;
+            setStatus(message, "error");
+            elements.faderSettingsStatus.textContent = message;
+            elements.faderSettingsStatus.className = "status error";
+          }
+          return;
+        }
+
+        for (const { position, targetLayer } of changes) {
+          const faderSettings = findFileFaderSettings(state.layers);
+          const binding = faderSettings?.layer.bindings[faderSettings.start + position];
+          if (!binding || !/^&fader_layer\s+[0-6]$/.test(binding.value)) return;
+          state.source = state.source.slice(0, binding.start) + `&fader_layer ${targetLayer}` + state.source.slice(binding.end);
+          try {
+            state.layers = parseKeymap(state.source);
+          } catch (error) {
+            setStatus(`フェーダー設定を適用できませんでした: ${error.message}`, "error");
+            return;
+          }
+        }
+        state.dirty = true;
+        updateFileSaveButton();
+        renderKeyboardFader();
+        setStatus("フェーダー設定を標準配置に戻しました。保存してファイルをダウンロードしてください。", "success");
+        elements.faderSettingsStatus.textContent = "フェーダー設定を標準配置に戻しました。";
+        elements.faderSettingsStatus.className = "status success";
+      }
+
+      async function setDeviceLayerBinding(layer, index, binding, { selectKey = true, successMessage = "キーボードへ変更を適用しました。電源を切る前に「キーボードに保存」を押してください。" } = {}) {
+        const device = state.device;
+        if (!device || device.applying) return false;
         try {
           await writeDeviceLayerBinding(layer, index, binding);
-          state.selectedKey = index;
+          if (selectKey) state.selectedKey = index;
           updateImportedSourceBinding(layer, index, binding);
-          setStatus("キーボードへ変更を適用しました。電源を切る前に「キーボードに保存」を押してください。", "success");
+          setStatus(successMessage, "success");
           refreshCandidates();
           renderKeyboard();
+          return true;
         } catch (error) {
           setStatus(`キーボードへ変更を適用できませんでした: ${error.message}`, "error");
+          return false;
         }
       }
 
@@ -2424,6 +2999,7 @@
         if (!device?.loaded || !device.dirty) return;
         device.saving = true;
         updateDeviceSaveButton();
+        renderKeyboardFader();
         setStatus("キーマップをキーボード本体へ保存しています。");
         try {
           const response = await device.client.call_rpc(device.connection, {
@@ -2437,10 +3013,12 @@
           device.dirty = false;
           device.saving = false;
           updateDeviceSaveButton();
+          renderKeyboardFader();
           setStatus("キーマップをキーボード本体へ保存しました。", "success");
         } catch (error) {
           device.saving = false;
           updateDeviceSaveButton();
+          renderKeyboardFader();
           setStatus(`キーボードへの保存に失敗しました: ${error.message}`, "error");
         }
       });
@@ -2456,6 +3034,7 @@
         device.restoring = true;
         elements.restoreStockButton.disabled = true;
         updateDeviceSaveButton();
+        renderKeyboardFader();
         setStatus("キーボードの初期設定を復元しています。");
         let resetCompleted = false;
         try {
@@ -2474,12 +3053,14 @@
             device.restoring = false;
             elements.restoreStockButton.disabled = false;
             updateDeviceSaveButton();
+            renderKeyboardFader();
             setStatus("ファームウェアの初期キーマップと設定を復元しました。", "success");
           }
         } catch (error) {
           device.restoring = false;
           elements.restoreStockButton.disabled = !device.loaded;
           updateDeviceSaveButton();
+          renderKeyboardFader();
           const message = resetCompleted
             ? `初期設定は復元されましたが、再読み込みに失敗しました: ${error.message}`
             : `初期設定の復元に失敗しました: ${error.message}`;
@@ -2561,6 +3142,46 @@
         const binding = bindingFromBuilder();
         if (binding) addBindingCandidate(binding);
       });
+      elements.faderResetButton.addEventListener("click", () => {
+        void resetFaderLayers();
+      });
+
+      function setActiveEditorTab(tabId, { focus = false } = {}) {
+        for (const panel of elements.editorTabPanels) {
+          panel.hidden = panel.dataset.tabPanel !== tabId;
+        }
+        for (const tab of elements.editorTabs) {
+          const selected = tab.dataset.tab === tabId;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected && focus) tab.focus();
+        }
+      }
+
+      elements.editorTabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => {
+          setActiveEditorTab(tab.dataset.tab);
+        });
+        tab.addEventListener("keydown", (event) => {
+          const count = elements.editorTabs.length;
+          let nextIndex = null;
+          if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+            nextIndex = (index + 1) % count;
+          } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+            nextIndex = (index - 1 + count) % count;
+          } else if (event.key === "Home") {
+            nextIndex = 0;
+          } else if (event.key === "End") {
+            nextIndex = count - 1;
+          }
+          if (nextIndex !== null) {
+            event.preventDefault();
+            setActiveEditorTab(elements.editorTabs[nextIndex].dataset.tab, { focus: true });
+          }
+        });
+      });
+
+      setActiveEditorTab("keymap");
       updateBindingBuilder();
       renderLayerTabs();
       refreshCandidates();
