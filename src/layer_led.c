@@ -16,49 +16,50 @@
 LOG_MODULE_REGISTER(gridaria_layer_led, CONFIG_ZMK_LOG_LEVEL);
 
 #define RGB_EFFECT_SOLID 0
-#define RGB_EFFECT_SWIRL 3
+#define LAYER_LED_BRIGHTNESS 12
 
-/* Indexed by keymap layer ID: 0 is rainbow, 1-7 are red, blue, green, yellow, violet, cyan, white. */
+/*
+ * Indexed by keymap layer ID, matching Gridaria Keymap Editor's fader LED palette:
+ * L0: #fff4c5 (center), L1: #ffdf4d, L2: #ff9c3d, L3: #ff5847 (bottom),
+ * L4: #4ae477, L5: #37d6ff, L6: #43aaff (top), L7: white.
+ */
 static const struct zmk_led_hsb layer_colors[] = {
-    {.h = 0, .s = 100, .b = 50},
-    {.h = 0, .s = 100, .b = 50},
-    {.h = 240, .s = 100, .b = 50},
-    {.h = 120, .s = 100, .b = 50},
-    {.h = 60, .s = 100, .b = 50},
-    {.h = 270, .s = 100, .b = 50},
-    {.h = 180, .s = 100, .b = 50},
-    {.h = 0, .s = 0, .b = 50},
+    {.h = 49, .s = 23, .b = LAYER_LED_BRIGHTNESS},
+    {.h = 49, .s = 70, .b = LAYER_LED_BRIGHTNESS},
+    {.h = 29, .s = 76, .b = LAYER_LED_BRIGHTNESS},
+    {.h = 6, .s = 72, .b = LAYER_LED_BRIGHTNESS},
+    {.h = 138, .s = 68, .b = LAYER_LED_BRIGHTNESS},
+    {.h = 192, .s = 78, .b = LAYER_LED_BRIGHTNESS},
+    {.h = 207, .s = 74, .b = LAYER_LED_BRIGHTNESS},
+    {.h = 0, .s = 0, .b = LAYER_LED_BRIGHTNESS},
 };
 
 static uint8_t indicated_layer = ZMK_KEYMAP_LAYER_ID_INVAL;
 
-static int select_rainbow(void) {
-    int err = zmk_rgb_underglow_set_hsb(layer_colors[0]);
-    if (err) {
-        return err;
+static void show_layer_color(uint8_t layer, bool force) {
+    if (layer >= ARRAY_SIZE(layer_colors)) {
+        layer = 0;
     }
 
-    return zmk_rgb_underglow_select_effect(RGB_EFFECT_SWIRL);
-}
-
-static void show_layer_color(uint8_t layer) {
-    if (layer == indicated_layer) {
+    bool underglow_on = false;
+    int err = zmk_rgb_underglow_get_state(&underglow_on);
+    if (err) {
+        LOG_ERR("Failed to read underglow state: %d", err);
         return;
     }
 
-    int err = zmk_rgb_underglow_on();
-    if (err) {
-        LOG_ERR("Failed to enable underglow: %d", err);
+    if (!underglow_on) {
+        indicated_layer = ZMK_KEYMAP_LAYER_ID_INVAL;
         return;
     }
 
-    if (layer == 0 || layer >= ARRAY_SIZE(layer_colors)) {
-        err = select_rainbow();
-    } else {
-        err = zmk_rgb_underglow_set_hsb(layer_colors[layer]);
-        if (!err) {
-            err = zmk_rgb_underglow_select_effect(RGB_EFFECT_SOLID);
-        }
+    if (!force && layer == indicated_layer) {
+        return;
+    }
+
+    err = zmk_rgb_underglow_set_hsb(layer_colors[layer]);
+    if (!err) {
+        err = zmk_rgb_underglow_select_effect(RGB_EFFECT_SOLID);
     }
 
     if (err) {
@@ -71,7 +72,7 @@ static void show_layer_color(uint8_t layer) {
 void gridaria_layer_led_refresh(void) {
     zmk_keymap_layer_index_t layer_index = zmk_keymap_highest_layer_active();
     zmk_keymap_layer_id_t layer = zmk_keymap_layer_index_to_id(layer_index);
-    show_layer_color(layer);
+    show_layer_color(layer, true);
 }
 
 static int gridaria_layer_led_listener(const zmk_event_t *eh) {
@@ -80,7 +81,9 @@ static int gridaria_layer_led_listener(const zmk_event_t *eh) {
     }
 
     if (!gridaria_battery_led_is_active()) {
-        gridaria_layer_led_refresh();
+        zmk_keymap_layer_index_t layer_index = zmk_keymap_highest_layer_active();
+        zmk_keymap_layer_id_t layer = zmk_keymap_layer_index_to_id(layer_index);
+        show_layer_color(layer, false);
     }
 
     return ZMK_EV_EVENT_BUBBLE;

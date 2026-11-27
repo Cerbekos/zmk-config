@@ -3,7 +3,6 @@
 #include <dt-bindings/led/led.h>
 #include <zephyr/dt-bindings/adc/adc.h>
 #include <zephyr/dt-bindings/adc/nrf-saadc.h>
-#include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <physical_layouts.dtsi>
 
 / {
@@ -28,7 +27,7 @@
                 <&xiao_d 8 GPIO_ACTIVE_LOW>;
     debounce-press-ms = <5>;
     debounce-release-ms = <5>;
-    poll-period-ms = <1>;
+    poll-period-ms = <5>;
   };
 
   default_transform: matrix_transform {
@@ -90,21 +89,8 @@
       ;
   };
 
-  fader: analog_axis_hires {
-    compatible = "analog-axis-hires";
-    status = "okay";
-    poll-period-ms = <8>;
-
-    axis-x {
-      io-channels = <&adc 1>;
-      in-min = <0>;
-      in-max = <4095>;
-      /* Keep zero positions observable; the driver suppresses unchanged zero values. */
-      out-min = <1>;
-      out-max = <1024>;
-      zephyr,axis-type = <INPUT_EV_ABS>;
-      zephyr,axis = <INPUT_ABS_X>;
-    };
+  zephyr,user {
+    io-channels = <&adc 1>;
   };
 };
 

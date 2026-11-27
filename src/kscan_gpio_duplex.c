@@ -20,6 +20,8 @@ LOG_MODULE_REGISTER(kscan_gpio_duplex, CONFIG_ZMK_LOG_LEVEL);
 #define KEY_COUNT(inst) (ROW_COUNT(inst) * COL_COUNT(inst) * 2)
 #define ROW_GPIO(idx, inst) GPIO_DT_SPEC_GET_BY_IDX(DT_DRV_INST(inst), row_gpios, idx)
 #define COL_GPIO(idx, inst) GPIO_DT_SPEC_GET_BY_IDX(DT_DRV_INST(inst), col_gpios, idx)
+#define DUPLEX_IDLE_TIMEOUT_MS 1000
+#define DUPLEX_IDLE_POLL_PERIOD_MS 25
 
 struct duplex_key_state {
     bool stable;
@@ -33,6 +35,7 @@ struct duplex_data {
     kscan_callback_t callback;
     struct k_work_delayable work;
     struct duplex_key_state *keys;
+    int64_t last_activity_ms;
 };
 
 struct duplex_config {
@@ -109,9 +112,11 @@ static bool is_unpopulated_key(size_t row, size_t col) {
     return row == 3 && (col == 4 || col == 6);
 }
 
-static void update_key_state(const struct device *dev, struct duplex_data *data,
+static bool update_key_state(const struct device *dev, struct duplex_data *data,
                              const struct duplex_config *config, const bool *pressed,
                              int64_t now) {
+    bool any_activity = false;
+
     for (size_t row = 0; row < config->row_count; row++) {
         for (size_t col = 0; col < config->col_count * 2; col++) {
             if (is_unpopulated_key(row, col)) {
@@ -124,8 +129,13 @@ static void update_key_state(const struct device *dev, struct duplex_data *data,
 
             if (current == key->stable) {
                 key->candidate_valid = false;
+                if (current) {
+                    any_activity = true;
+                }
                 continue;
             }
+
+            any_activity = true;
 
             if (!key->candidate_valid || key->candidate != current) {
                 key->candidate = current;
@@ -143,6 +153,8 @@ static void update_key_state(const struct device *dev, struct duplex_data *data,
             }
         }
     }
+
+    return any_activity;
 }
 
 static void duplex_scan_work(struct k_work *work) {
@@ -150,12 +162,11 @@ static void duplex_scan_work(struct k_work *work) {
     struct duplex_data *data = CONTAINER_OF(delayable, struct duplex_data, work);
     const struct duplex_config *config = data->dev->config;
     bool pressed[40] = {false};
+    int64_t now = k_uptime_get();
+    uint32_t next_period_ms = config->poll_period_ms;
 
-    int err = configure_inputs(config);
-    if (!err) {
-        err = scan_direction(config, config->rows, config->row_count, config->cols,
+    int err = scan_direction(config, config->rows, config->row_count, config->cols,
                              config->col_count, pressed, false);
-    }
     if (!err) {
         err = scan_direction(config, config->cols, config->col_count, config->rows,
                              config->row_count, pressed, true);
@@ -163,11 +174,17 @@ static void duplex_scan_work(struct k_work *work) {
 
     if (err) {
         LOG_ERR("Duplex matrix scan failed: %d", err);
+        configure_inputs(config);
     } else {
-        update_key_state(data->dev, data, config, pressed, k_uptime_get());
+        bool any_activity = update_key_state(data->dev, data, config, pressed, now);
+        if (any_activity) {
+            data->last_activity_ms = now;
+        } else if (now - data->last_activity_ms >= DUPLEX_IDLE_TIMEOUT_MS) {
+            next_period_ms = MAX(config->poll_period_ms, DUPLEX_IDLE_POLL_PERIOD_MS);
+        }
     }
 
-    k_work_reschedule(&data->work, K_MSEC(config->poll_period_ms));
+    k_work_reschedule(&data->work, K_MSEC(next_period_ms));
 }
 
 static int duplex_configure(const struct device *dev, kscan_callback_t callback) {
@@ -181,6 +198,11 @@ static int duplex_configure(const struct device *dev, kscan_callback_t callback)
 
 static int duplex_enable(const struct device *dev) {
     struct duplex_data *data = dev->data;
+    int err = configure_inputs(dev->config);
+    if (err) {
+        return err;
+    }
+    data->last_activity_ms = k_uptime_get();
     return k_work_reschedule(&data->work, K_NO_WAIT);
 }
 
