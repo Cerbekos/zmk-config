@@ -18,6 +18,8 @@
 #include <zmk/rgb_underglow.h>
 #include <zmk/workqueue.h>
 
+#include "gridaria_led.h"
+
 LOG_MODULE_REGISTER(gridaria_bt_led, CONFIG_ZMK_LOG_LEVEL);
 
 #define STRIP_CHOSEN DT_CHOSEN(zmk_underglow)
@@ -34,6 +36,8 @@ static uint8_t completed_blinks;
 static bool underglow_was_on;
 static bool blink_led_is_on;
 static bool blink_active;
+
+bool gridaria_bt_led_is_active(void) { return blink_active; }
 
 static void blink_work_handler(struct k_work *work);
 
@@ -62,12 +66,11 @@ static void set_blink_led(bool on) {
 }
 
 static void finish_blink(void) {
+    bool was_on = underglow_was_on;
+    underglow_was_on = false;
     blink_active = false;
-    if (underglow_was_on) {
-        int err = zmk_rgb_underglow_on();
-        if (err) {
-            LOG_ERR("Failed to restore underglow after Bluetooth indicator: %d", err);
-        }
+    if (was_on) {
+        gridaria_layer_led_resume(true);
     }
 }
 
@@ -98,12 +101,6 @@ static void blink_work_handler(struct k_work *work) {
 }
 
 static int start_blink(uint8_t led) {
-    bool was_on;
-    int err = zmk_rgb_underglow_get_state(&was_on);
-    if (err) {
-        LOG_ERR("Failed to read underglow state: %d", err);
-        return err;
-    }
     if (!device_is_ready(led_strip)) {
         LOG_ERR("Underglow LED strip is not ready");
         return -ENODEV;
@@ -112,21 +109,14 @@ static int start_blink(uint8_t led) {
     if (blink_active) {
         k_work_cancel_delayable(&blink_work);
     } else {
-        underglow_was_on = was_on;
-        if (underglow_was_on) {
-            err = zmk_rgb_underglow_off();
-            if (err) {
-                LOG_ERR("Failed to pause underglow for Bluetooth indicator: %d", err);
-                return err;
-            }
-        }
+        underglow_was_on = gridaria_layer_led_pause();
         blink_active = true;
     }
 
     blink_led = led;
     completed_blinks = 0;
     blink_led_is_on = false;
-    err = k_work_schedule_for_queue(zmk_workqueue_lowprio_work_q(), &blink_work, K_NO_WAIT);
+    int err = k_work_schedule_for_queue(zmk_workqueue_lowprio_work_q(), &blink_work, K_NO_WAIT);
     if (err < 0) {
         LOG_ERR("Failed to start Bluetooth indicator blink: %d", err);
         finish_blink();

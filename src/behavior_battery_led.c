@@ -74,22 +74,16 @@ static void show_battery_level(void) {
 }
 
 static void restore_underglow(void) {
-    if (underglow_was_on) {
-        int err = zmk_rgb_underglow_on();
-        if (err) {
-            LOG_ERR("Failed to restore underglow after battery indicator: %d", err);
-        }
-        display_active = false;
-        if (!err) {
-            gridaria_layer_led_refresh();
-        }
+    bool was_on = underglow_was_on;
+    underglow_was_on = false;
+    display_active = false;
+
+    if (was_on) {
+        gridaria_layer_led_resume(true);
     } else {
         clear_pixels();
         update_pixels();
-        display_active = false;
     }
-
-    underglow_was_on = false;
 }
 
 static void battery_led_work_handler(struct k_work *work) {
@@ -117,26 +111,11 @@ static int battery_led_binding_pressed(struct zmk_behavior_binding *binding,
         return -ENODEV;
     }
 
-    int err = zmk_rgb_underglow_get_state(&underglow_was_on);
-    if (err) {
-        LOG_ERR("Failed to read underglow state: %d", err);
-        return err;
-    }
-
     display_active = true;
     display_requested = true;
-    if (underglow_was_on) {
-        /* Queue the display after the asynchronous underglow-off update. */
-        err = zmk_rgb_underglow_off();
-        if (err) {
-            display_requested = false;
-            display_active = false;
-            LOG_ERR("Failed to pause underglow for battery indicator: %d", err);
-            return err;
-        }
-    }
+    underglow_was_on = gridaria_layer_led_pause();
 
-    err = k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &battery_led_work);
+    int err = k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &battery_led_work);
     if (err < 0) {
         display_requested = false;
         restore_underglow();
