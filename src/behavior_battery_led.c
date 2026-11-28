@@ -22,7 +22,6 @@ LOG_MODULE_REGISTER(gridaria_battery_led, CONFIG_ZMK_LOG_LEVEL);
 
 #define STRIP_CHOSEN DT_CHOSEN(zmk_underglow)
 #define STRIP_NUM_PIXELS DT_PROP(STRIP_CHOSEN, chain_length)
-#define BATTERY_LED_BRIGHTNESS 127
 
 BUILD_ASSERT(STRIP_NUM_PIXELS > 0, "Battery indicator requires at least one LED");
 
@@ -61,9 +60,9 @@ static void show_battery_level(void) {
     for (size_t i = 0; i < ARRAY_SIZE(pixels); i++) {
         bool on = i >= ARRAY_SIZE(pixels) - lit_pixels;
         pixels[i] = (struct led_rgb){
-            .r = on ? BATTERY_LED_BRIGHTNESS : 0,
-            .g = on ? BATTERY_LED_BRIGHTNESS : 0,
-            .b = on ? BATTERY_LED_BRIGHTNESS : 0,
+            .r = on ? GRIDARIA_BEIGE_R : 0,
+            .g = on ? GRIDARIA_BEIGE_G : 0,
+            .b = on ? GRIDARIA_BEIGE_B_RGB : 0,
         };
     }
 

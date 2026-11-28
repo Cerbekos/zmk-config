@@ -52,11 +52,14 @@ static int update_pixels(void) {
 }
 
 static void set_blink_led(bool on) {
-    struct led_rgb background = underglow_was_on
-                                    ? (struct led_rgb){.r = 127, .g = 127, .b = 127}
-                                    : (struct led_rgb){.r = 0, .g = 0, .b = 0};
-    struct led_rgb indicator = on ? (struct led_rgb){.r = 127, .g = 127, .b = 127}
-                                  : (struct led_rgb){.r = 0, .g = 0, .b = 0};
+    struct led_rgb beige = {
+        .r = GRIDARIA_BEIGE_R,
+        .g = GRIDARIA_BEIGE_G,
+        .b = GRIDARIA_BEIGE_B_RGB,
+    };
+    struct led_rgb off = {.r = 0, .g = 0, .b = 0};
+    struct led_rgb background = underglow_was_on ? beige : off;
+    struct led_rgb indicator = on ? beige : off;
 
     for (size_t i = 0; i < ARRAY_SIZE(pixels); i++) {
         pixels[i] = background;

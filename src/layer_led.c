@@ -33,7 +33,6 @@ LOG_MODULE_REGISTER(gridaria_layer_led, CONFIG_ZMK_LOG_LEVEL);
 #define CHG_GPIO_PIN 17
 #define RGB_EFFECT_SOLID 0
 #define RGB_EFFECT_SWIRL 3
-#define CHARGING_LED_BRIGHTNESS 127
 #define CHARGING_HOLD_INTERVAL K_MSEC(2000)
 #define CHARGING_SWEEP_INTERVAL K_MSEC(180)
 #define CHARGE_RECHECK_INTERVAL K_MSEC(5000)
@@ -51,7 +50,7 @@ enum layer_led_mode {
 
 /*
  * Indexed by default layer ID:
- * 0 is rainbow (USB full), 1=yellow, 2=orange, 3=red, 4=green, 5=cyan, 6=blue, 7=white.
+ * 0 is rainbow (USB full), 1=yellow, 2=orange, 3=red, 4=green, 5=cyan, 6=blue, 7=beige.
  */
 static const struct zmk_led_hsb layer_colors[] = {
     {.h = 0, .s = 100, .b = 50},
@@ -61,18 +60,18 @@ static const struct zmk_led_hsb layer_colors[] = {
     {.h = 120, .s = 100, .b = 50},
     {.h = 185, .s = 100, .b = 50},
     {.h = 240, .s = 100, .b = 50},
-    {.h = 0, .s = 0, .b = 50},
+    {.h = GRIDARIA_BEIGE_H, .s = GRIDARIA_BEIGE_S, .b = GRIDARIA_BEIGE_B},
 };
 
 /*
- * Static 7-color palette used on battery power when at the center fader position (Layer 0),
+ * Static 7-color palette used on battery power (and charging bar) at the center fader position,
  * matching each fader position's color from top (index 0) to bottom (index 6) at b=50.
  */
 static const struct led_rgb battery_static_pixels[STRIP_NUM_PIXELS] = {
     {.r = 0, .g = 0, .b = 127},     /* pos 7 (top / L6): blue */
     {.r = 0, .g = 117, .b = 127},   /* pos 6 (L5): cyan */
     {.r = 0, .g = 127, .b = 0},     /* pos 5 (L4): green */
-    {.r = 127, .g = 122, .b = 98},  /* pos 4 (center / L0): warm white */
+    {.r = GRIDARIA_BEIGE_R, .g = GRIDARIA_BEIGE_G, .b = GRIDARIA_BEIGE_B_RGB}, /* pos 4 (center / L0): beige */
     {.r = 127, .g = 117, .b = 0},   /* pos 3 (L1): yellow */
     {.r = 127, .g = 42, .b = 0},    /* pos 2 (L2): orange */
     {.r = 127, .g = 0, .b = 0},     /* pos 1 (bottom / L3): red */
@@ -198,11 +197,7 @@ static void render_charging_frame(void) {
                 on = false;
             }
         }
-        pixels[i] = (struct led_rgb){
-            .r = on ? CHARGING_LED_BRIGHTNESS : 0,
-            .g = on ? CHARGING_LED_BRIGHTNESS : 0,
-            .b = on ? CHARGING_LED_BRIGHTNESS : 0,
-        };
+        pixels[i] = on ? battery_static_pixels[i] : off_pixels[i];
     }
 
     write_strip_pixels(pixels);
