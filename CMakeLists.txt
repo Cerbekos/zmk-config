@@ -1,5 +1,4 @@
 zephyr_library()
-zephyr_include_directories(${APPLICATION_SOURCE_DIR}/include)
 zephyr_library_sources(src/kscan_gpio_duplex.c)
 zephyr_library_sources(src/behavior_fader_layer.c)
 zephyr_library_sources(src/fader_layer.c)
