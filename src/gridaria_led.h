@@ -6,6 +6,8 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stdint.h>
 
 bool gridaria_battery_led_is_active(void);
 void gridaria_layer_led_refresh(void);
+bool gridaria_fader_get_state(uint8_t *position, uint8_t *layer);

@@ -18,19 +18,25 @@ LOG_MODULE_REGISTER(gridaria_layer_led, CONFIG_ZMK_LOG_LEVEL);
 #define RGB_EFFECT_SOLID 0
 #define RGB_EFFECT_SWIRL 3
 
-/* Indexed by keymap layer ID: 0 is rainbow, 1-7 are red, blue, green, yellow, violet, cyan, white. */
+/*
+ * Indexed by default layer ID:
+ * 0 is rainbow, 1=yellow, 2=orange, 3=red, 4=green, 5=cyan, 6=blue, 7=white.
+ */
 static const struct zmk_led_hsb layer_colors[] = {
     {.h = 0, .s = 100, .b = 50},
+    {.h = 55, .s = 100, .b = 50},
+    {.h = 20, .s = 100, .b = 50},
     {.h = 0, .s = 100, .b = 50},
-    {.h = 240, .s = 100, .b = 50},
     {.h = 120, .s = 100, .b = 50},
-    {.h = 60, .s = 100, .b = 50},
-    {.h = 270, .s = 100, .b = 50},
-    {.h = 180, .s = 100, .b = 50},
+    {.h = 185, .s = 100, .b = 50},
+    {.h = 240, .s = 100, .b = 50},
     {.h = 0, .s = 0, .b = 50},
 };
 
-static uint8_t indicated_layer = ZMK_KEYMAP_LAYER_ID_INVAL;
+/* Maps fader position (0=bottom .. 6=top) to its fixed color index in layer_colors. */
+static const uint8_t fader_position_color_index[] = {3, 2, 1, 0, 4, 5, 6};
+
+static uint8_t indicated_color = ZMK_KEYMAP_LAYER_ID_INVAL;
 
 static int select_rainbow(void) {
     int err = zmk_rgb_underglow_set_hsb(layer_colors[0]);
@@ -41,8 +47,21 @@ static int select_rainbow(void) {
     return zmk_rgb_underglow_select_effect(RGB_EFFECT_SWIRL);
 }
 
+static uint8_t color_index_for_active_layer(uint8_t active_layer) {
+    uint8_t fader_position = 0;
+    uint8_t fader_layer = 0;
+    if (gridaria_fader_get_state(&fader_position, &fader_layer) &&
+        active_layer == fader_layer &&
+        fader_position < ARRAY_SIZE(fader_position_color_index)) {
+        return fader_position_color_index[fader_position];
+    }
+
+    return active_layer;
+}
+
 static void show_layer_color(uint8_t layer) {
-    if (layer == indicated_layer) {
+    uint8_t color_index = color_index_for_active_layer(layer);
+    if (color_index == indicated_color) {
         return;
     }
 
@@ -52,20 +71,20 @@ static void show_layer_color(uint8_t layer) {
         return;
     }
 
-    if (layer == 0 || layer >= ARRAY_SIZE(layer_colors)) {
+    if (color_index == 0 || color_index >= ARRAY_SIZE(layer_colors)) {
         err = select_rainbow();
     } else {
-        err = zmk_rgb_underglow_set_hsb(layer_colors[layer]);
+        err = zmk_rgb_underglow_set_hsb(layer_colors[color_index]);
         if (!err) {
             err = zmk_rgb_underglow_select_effect(RGB_EFFECT_SOLID);
         }
     }
 
     if (err) {
-        LOG_ERR("Failed to set underglow for layer %u: %d", layer, err);
+        LOG_ERR("Failed to set underglow for layer %u (color %u): %d", layer, color_index, err);
         return;
     }
-    indicated_layer = layer;
+    indicated_color = color_index;
 }
 
 void gridaria_layer_led_refresh(void) {

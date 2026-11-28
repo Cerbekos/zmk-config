@@ -14,6 +14,8 @@
 #include <zmk/behavior.h>
 #include <zmk/keymap.h>
 
+#include "gridaria_led.h"
+
 #include <string.h>
 
 LOG_MODULE_REGISTER(gridaria_fader, CONFIG_ZMK_LOG_LEVEL);
@@ -94,19 +96,41 @@ static uint8_t fader_target_layer(uint8_t position) {
     return binding == NULL ? default_fader_layers[position] : (uint8_t)binding->param1;
 }
 
+bool gridaria_fader_get_state(uint8_t *position, uint8_t *layer) {
+    if (!fader_layer_applied) {
+        return false;
+    }
+    if (position != NULL) {
+        *position = fader_layer_index;
+    }
+    if (layer != NULL) {
+        *layer = fader_applied_layer;
+    }
+    return true;
+}
+
 static void set_fader_layer(uint8_t layer_index) {
     uint8_t layer = fader_target_layer(layer_index);
     if (layer_index == fader_layer_index && layer == fader_applied_layer && fader_layer_applied) {
         return;
     }
 
+    uint8_t prev_index = fader_layer_index;
+    uint8_t prev_layer = fader_applied_layer;
+    bool prev_applied = fader_layer_applied;
+
     fader_layer_index = layer_index;
+    fader_applied_layer = layer;
+    fader_layer_applied = true;
+
     int err = zmk_keymap_layer_to(layer, false);
     if (err) {
+        fader_layer_index = prev_index;
+        fader_applied_layer = prev_layer;
+        fader_layer_applied = prev_applied;
         LOG_ERR("Failed to switch fader to layer %u: %d", layer, err);
-    } else {
-        fader_applied_layer = layer;
-        fader_layer_applied = true;
+    } else if (!gridaria_battery_led_is_active()) {
+        gridaria_layer_led_refresh();
     }
 }
 
