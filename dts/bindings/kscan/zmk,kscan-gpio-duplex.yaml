@@ -19,4 +19,4 @@ properties:
     default: 5
   poll-period-ms:
     type: int
-    default: 1
+    default: 5
