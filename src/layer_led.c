@@ -20,14 +20,14 @@ LOG_MODULE_REGISTER(gridaria_layer_led, CONFIG_ZMK_LOG_LEVEL);
 
 /* Indexed by keymap layer ID: 0 is rainbow, 1-7 are red, blue, green, yellow, violet, cyan, white. */
 static const struct zmk_led_hsb layer_colors[] = {
-    {.h = 0, .s = 100, .b = 12},
-    {.h = 0, .s = 100, .b = 12},
-    {.h = 240, .s = 100, .b = 12},
-    {.h = 120, .s = 100, .b = 12},
-    {.h = 60, .s = 100, .b = 12},
-    {.h = 270, .s = 100, .b = 12},
-    {.h = 180, .s = 100, .b = 12},
-    {.h = 0, .s = 0, .b = 12},
+    {.h = 0, .s = 100, .b = 50},
+    {.h = 0, .s = 100, .b = 50},
+    {.h = 240, .s = 100, .b = 50},
+    {.h = 120, .s = 100, .b = 50},
+    {.h = 60, .s = 100, .b = 50},
+    {.h = 270, .s = 100, .b = 50},
+    {.h = 180, .s = 100, .b = 50},
+    {.h = 0, .s = 0, .b = 50},
 };
 
 static uint8_t indicated_layer = ZMK_KEYMAP_LAYER_ID_INVAL;
